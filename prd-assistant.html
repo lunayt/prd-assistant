@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 驱动的产品经理需求协作平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f0f2f5;
+            color: #333;
+        }
+        
+        /* 整体布局 */
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        /* 左侧导航 */
+        .sidebar {
+            width: 220px;
+            background: #001529;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .sidebar-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .sidebar-menu {
+            flex: 1;
+            padding: 8px 0;
+        }
+        
+        .menu-item {
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .menu-item.active {
+            background: #1890ff;
+        }
+        
+        .menu-icon {
+            width: 18px;
+            height: 18px;
+            opacity: 0.8;
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* 顶部栏 */
+        .header {
+            height: 64px;
+            background: #fff;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        
+        .breadcrumb {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .breadcrumb span {
+            color: #999;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        
+        .header-btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .header-btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+        
+        .header-btn.primary {
+            background: #1890ff;
+            color: #fff;
+            border-color: #1890ff;
+        }
+        
+        .header-btn.primary:hover {
+            background: #40a9ff;
+        }
+        
+        /* 内容区 */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+        
+        /* 阶段卡片 */
+        .stage-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .stage-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .stage-number {
+            width: 32px;
+            height: 32px;
+            background: #1890ff;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .stage-number.completed {
+            background: #52c41a;
+        }
+        
+        .stage-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .stage-desc {
+            color: #666;
+            font-size: 14px;
+            margin-left: 44px;
+            margin-bottom: 20px;
+        }
+        
+        /* 输入区域 */
+        .input-section {
+            margin-bottom: 24px;
+        }
+        
+        .section-label {
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .text-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24,144,255,0.2);
+        }
+        
+        .action-btn {
+            padding: 10px 24px;
+            background: #1890ff;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 12px;
+            transition: all 0.3s;
+        }
+        
+        .action-btn:hover {
+            background: #40a9ff;
+        }
+        
+        .action-btn:disabled {
+            background: #d9d9d9;
+            cursor: not-allowed;
+        }
+        
+        /* 结果展示 */
+        .result-section {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            border-radius: 4px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+        
+        .result-title {
+            font-weight: 600;
+            color: #52c41a;
+            margin-bottom: 12px;
+        }
+        
+        /* 五要素卡片 */
+        .elements-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
+            margin-top: 16px;
+        }
+        
+        .element-card {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            padding: 16px;
+        }
+        
+        .element-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+        
+        .element-value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        /* 调研问题列表 */
+        .question-list {
+            margin-top: 16px;
+        }
+        
+        .question-item {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        
+        .question-num {
+            width: 24px;
+            height: 24px;
+            background: #1890ff;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+        
+        .question-text {
+            flex: 1;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        /* 技术方案对比表 */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid #e8e8e8;
+            padding: 12px 16px;
+            text-align: left;
+        }
+        
+        .comparison-table th {
+            background: #fafafa;
+            font-weight: 600;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f5f5f5;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        
+        .tag-green {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+        
+        .tag-orange {
+            background: #fff7e6;
+            color: #fa8c16;
+            border: 1px solid #ffd591;
+        }
+        
+        .tag-red {
+            background: #fff1f0;
+            color: #f5222d;
+            border: 1px solid #ffa39e;
+        }
+        
+        /* PRD 编辑器 */
+        .prd-editor {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 16px;
+        }
+        
+        .editor-panel {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .panel-header {
+            background: #fafafa;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e8e8e8;
+            font-weight: 500;
+        }
+        
+        .panel-content {
+            padding: 16px;
+        }
+        
+        .markdown-editor {
+            width: 100%;
+            min-height: 400px;
+            border: none;
+            resize: none;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            outline: none;
+        }
+        
+        .markdown-preview {
+            min-height: 400px;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        
+        .markdown-preview h1 {
+            font-size: 24px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .markdown-preview h2 {
+            font-size: 20px;
+            margin: 24px 0 12px;
+        }
+        
+        .markdown-preview h3 {
+            font-size: 16px;
+            margin: 16px 0 8px;
+        }
+        
+        .markdown-preview p {
+            margin-bottom: 12px;
+        }
+        
+        .markdown-preview ul {
+            margin-bottom: 12px;
+            padding-left: 24px;
+        }
+        
+        /* 原型预览区（保留用于兼容） */
+        .prototype-section {
+            margin-top: 24px;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .prototype-header {
+            background: #fafafa;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e8e8e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .prototype-frame {
+            background: #f5f5f5;
+            padding: 24px;
+            min-height: 500px;
+        }
+
+        /* === 文档与原型：新穿插布局 === */
+        .doc-proto-layout {
+            display: flex;
+            gap: 0;
+            margin-top: 16px;
+        }
+
+        /* 左侧：PRD 编辑器列 */
+        .doc-editor-col {
+            width: 360px;
+            flex-shrink: 0;
+            border-right: 2px solid #e8e8e8;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .doc-editor-col .panel-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #fafafa;
+        }
+
+        .doc-editor-col .panel-content {
+            flex: 1;
+        }
+
+        /* 右侧：章节 + 原型列 */
+        .doc-sections-col {
+            flex: 1;
+            overflow-x: hidden;
+        }
+
+        /* 单个章节块 */
+        .prd-section-block {
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .prd-section-block:last-child {
+            border-bottom: none;
+        }
+
+        /* 章节标题行 */
+        .section-title-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 20px;
+            background: #fafafa;
+            border-bottom: 1px solid #f0f0f0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-title-bar:hover {
+            background: #f5f8ff;
+        }
+
+        .section-title-bar .section-badge {
+            background: #1890ff;
+            color: #fff;
+            border-radius: 4px;
+            font-size: 11px;
+            padding: 2px 8px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .section-title-bar .section-badge.badge-h1 { background: #722ed1; }
+        .section-title-bar .section-badge.badge-h2 { background: #1890ff; }
+        .section-title-bar .section-badge.badge-h3 { background: #13c2c2; font-size: 10px; }
+
+        .section-title-bar .section-name {
+            font-size: 15px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .section-title-bar .section-name.h3-name {
+            font-size: 13px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .section-title-bar .toggle-icon {
+            color: #999;
+            font-size: 12px;
+            transition: transform 0.2s;
+        }
+
+        .section-title-bar.collapsed .toggle-icon {
+            transform: rotate(-90deg);
+        }
+
+        /* 章节内容 */
+        .section-content-area {
+            padding: 16px 20px;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #444;
+            background: #fff;
+        }
+
+        .section-content-area ul {
+            padding-left: 20px;
+            margin: 4px 0;
+        }
+
+        .section-content-area li {
+            margin: 4px 0;
+        }
+
+        /* 原型嵌入区 */
+        .section-proto-area {
+            background: #f8f9fb;
+            border-top: 1px dashed #d6e4ff;
+            padding: 12px 16px;
+        }
+
+        .section-proto-area .proto-area-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .section-proto-area .proto-area-label {
+            font-size: 12px;
+            color: #1890ff;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-proto-area .proto-area-label::before {
+            content: "🎨";
+        }
+
+        .proto-refresh-btn {
+            font-size: 11px;
+            padding: 3px 10px;
+            border: 1px solid #1890ff;
+            color: #1890ff;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .proto-refresh-btn:hover {
+            background: #1890ff;
+            color: #fff;
+        }
+
+        /* 原型缩略容器 */
+        .proto-embed-container {
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #fff;
+            transform-origin: top left;
+        }
+
+        /* 原型功能模式提示 */
+        .proto-mode-tag {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #e6f4ff;
+            color: #1890ff;
+            border: 1px solid #bae0ff;
+            margin-left: 8px;
+        }
+        
+        /* B端原型样式 */
+        .wms-prototype {
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .proto-header {
+            height: 48px;
+            background: #001529;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+        }
+        
+        .proto-logo {
+            font-weight: 600;
+            font-size: 16px;
+        }
+        
+        .proto-breadcrumb {
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+        }
+        
+        .proto-user {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+        }
+        
+        .proto-body {
+            display: flex;
+            min-height: 400px;
+        }
+        
+        .proto-sidebar {
+            width: 180px;
+            background: #001529;
+            color: #fff;
+            padding: 8px 0;
+        }
+        
+        .proto-menu-item {
+            padding: 10px 16px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .proto-menu-item:hover {
+            background: rgba(255,255,255,0.05);
+        }
+        
+        .proto-menu-item.active {
+            background: #1890ff;
+        }
+        
+        .proto-submenu {
+            padding-left: 32px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .proto-main {
+            flex: 1;
+            padding: 16px;
+        }
+        
+        .proto-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e8e8e8;
+            padding-bottom: 8px;
+        }
+        
+        .proto-tab {
+            padding: 6px 16px;
+            background: #f5f5f5;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .proto-tab.active {
+            background: #1890ff;
+            color: #fff;
+        }
+        
+        .proto-filter {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        
+        .proto-filter-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        
+        .proto-select {
+            padding: 6px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 13px;
+            min-width: 120px;
+        }
+        
+        .proto-btn {
+            padding: 6px 16px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        
+        .proto-btn.primary {
+            background: #1890ff;
+            color: #fff;
+            border-color: #1890ff;
+        }
+        
+        .proto-actions {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .proto-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        
+        .proto-table th,
+        .proto-table td {
+            border: 1px solid #e8e8e8;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        
+        .proto-table th {
+            background: #fafafa;
+            font-weight: 500;
+        }
+        
+        .proto-pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+        
+        .proto-page-btn {
+            padding: 4px 12px;
+            border: 1px solid #d9d9d9;
+            background: #fff;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        /* 交互说明 */
+        .interaction-list {
+            margin-top: 16px;
+        }
+        
+        .interaction-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+        
+        .interaction-target {
+            font-weight: 600;
+            color: #52c41a;
+            min-width: 100px;
+        }
+        
+        .interaction-desc {
+            color: #333;
+        }
+        
+        /* 导出区 */
+        .export-options {
+            display: flex;
+            gap: 16px;
+            margin-top: 16px;
+        }
+        
+        .export-card {
+            flex: 1;
+            background: #fff;
+            border: 2px solid #e8e8e8;
+            border-radius: 8px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .export-card:hover {
+            border-color: #1890ff;
+            box-shadow: 0 4px 12px rgba(24,144,255,0.15);
+        }
+        
+        .export-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        
+        .export-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .export-desc {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        /* 目录预览 */
+        .toc-preview {
+            background: #fff;
+            border: 1px solid #e8e8e8;
+            border-radius: 4px;
+            padding: 24px;
+            margin-top: 16px;
+        }
+        
+        .toc-item {
+            padding: 8px 0;
+            border-bottom: 1px dashed #e8e8e8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .toc-item:last-child {
+            border-bottom: none;
+        }
+        
+        .toc-title {
+            font-size: 14px;
+        }
+        
+        .toc-page {
+            color: #999;
+            font-size: 13px;
+        }
+        
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
+        }
+        
+        /* 进度指示器 */
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding: 0 48px;
+        }
+        
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+        
+        .progress-step::after {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 50%;
+            width: 100px;
+            height: 2px;
+            background: #e8e8e8;
+            z-index: 0;
+        }
+        
+        .progress-step:last-child::after {
+            display: none;
+        }
+        
+        .progress-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e8e8e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 1;
+            position: relative;
+        }
+        
+        .progress-step.active .progress-dot {
+            background: #1890ff;
+            color: #fff;
+        }
+        
+        .progress-step.completed .progress-dot {
+            background: #52c41a;
+            color: #fff;
+        }
+        
+        .progress-label {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .progress-step.active .progress-label {
+            color: #1890ff;
+            font-weight: 500;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .elements-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .prd-editor {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+            .elements-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 左侧导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                🤖 AI需求协作平台
+            </div>
+            <nav class="sidebar-menu">
+                <div class="menu-item active" data-stage="1">
+                    <span class="menu-icon">📝</span>
+                    <span>需求孵化</span>
+                </div>
+                <div class="menu-item" data-stage="2">
+                    <span class="menu-icon">🔍</span>
+                    <span>方案论证</span>
+                </div>
+                <div class="menu-item" data-stage="3">
+                    <span class="menu-icon">📐</span>
+                    <span>文档与原型</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 顶部栏 -->
+            <header class="header">
+                <div class="breadcrumb">
+                    首页 <span>/</span> <span id="current-stage">需求孵化</span>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn" onclick="resetAll()">重置</button>
+                    <button class="header-btn primary" onclick="nextStage()">下一阶段 →</button>
+                </div>
+            </header>
+
+            <!-- 内容区 -->
+            <div class="content">
+                <!-- 进度指示器 -->
+                <div class="progress-bar">
+                    <div class="progress-step active" data-step="1">
+                        <div class="progress-dot">1</div>
+                        <div class="progress-label">需求孵化</div>
+                    </div>
+                    <div class="progress-step" data-step="2">
+                        <div class="progress-dot">2</div>
+                        <div class="progress-label">方案论证</div>
+                    </div>
+                    <div class="progress-step" data-step="3">
+                        <div class="progress-dot">3</div>
+                        <div class="progress-label">文档与原型</div>
+                    </div>
+                </div>
+
+                <!-- 阶段一：需求孵化 -->
+                <div id="stage-1" class="stage-content">
+                    <div class="stage-card">
+                        <div class="stage-header">
+                            <div class="stage-number">1</div>
+                            <div class="stage-title">需求孵化</div>
+                        </div>
+                        <div class="stage-desc">输入原始需求文本，AI 将自动解析并提取关键要素，生成调研问题清单</div>
+                        
+                        <div class="input-section">
+                            <div class="section-label">原始需求描述</div>
+                            <textarea class="text-input" id="raw-requirement" placeholder="请输入原始需求文本，例如：我们需要开发一个出库管理系统，支持波次拣货、打印面单、库存扣减等功能..."></textarea>
+                            <button class="action-btn" onclick="parseRequirement()">🚀 AI 解析需求</button>
+                        </div>
+
+                        <div id="parse-result" class="hidden">
+                            <div class="result-section">
+                                <div class="result-title">✅ 需求五要素提取完成</div>
+                                <div class="elements-grid">
+                                    <div class="element-card">
+                                        <div class="element-label">用户角色</div>
+                                        <div class="element-value" id="element-role">仓库管理员</div>
+                                    </div>
+                                    <div class="element-card">
+                                        <div class="element-label">使用场景</div>
+                                        <div class="element-value" id="element-scenario">出库作业</div>
+                                    </div>
+                                    <div class="element-card">
+                                        <div class="element-label">核心目标</div>
+                                        <div class="element-value" id="element-goal">提高出库效率</div>
+                                    </div>
+                                    <div class="element-card">
+                                        <div class="element-label">关键功能</div>
+                                        <div class="element-value" id="element-feature">波次拣货、面单打印</div>
+                                    </div>
+                                    <div class="element-card">
+                                        <div class="element-label">业务价值</div>
+                                        <div class="element-value" id="element-value">减少人工错误，提升发货速度</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="result-section" style="margin-top: 16px;">
+                                <div class="result-title">🔍 调研问题清单</div>
+                                <div class="question-list" id="question-list">
+                                    <!-- 动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 阶段二：方案论证 -->
+                <div id="stage-2" class="stage-content hidden">
+                    <div class="stage-card">
+                        <div class="stage-header">
+                            <div class="stage-number">2</div>
+                            <div class="stage-title">方案论证</div>
+                        </div>
+                        <div class="stage-desc">基于调研结果，AI 生成技术方案横向对比表，辅助决策</div>
+                        
+                        <button class="action-btn" onclick="generateComparison()">📊 生成技术方案对比</button>
+
+                        <div id="comparison-result" class="hidden">
+                            <div class="result-section">
+                                <div class="result-title">📊 技术方案横向对比</div>
+                                <table class="comparison-table">
+                                    <thead>
+                                        <tr>
+                                            <th>方案</th>
+                                            <th>开发周期</th>
+                                            <th>技术难度</th>
+                                            <th>维护成本</th>
+                                            <th>扩展性</th>
+                                            <th>推荐度</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="comparison-tbody">
+                                        <!-- 动态生成 -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 阶段三：文档构建与高保真原型 -->
+                <div id="stage-3" class="stage-content hidden">
+                    <div class="stage-card">
+                        <div class="stage-header">
+                            <div class="stage-number">3</div>
+                            <div class="stage-title">文档构建与高保真原型</div>
+                        </div>
+                        <div class="stage-desc">编写标准 PRD 文档，每个功能模块下方自动生成对应的高保真原型</div>
+
+                        <!-- 文档与原型穿插布局 -->
+                        <div class="doc-proto-layout">
+                            <!-- 左列：Markdown 编辑器 -->
+                            <div class="doc-editor-col">
+                                <div class="panel-header">📝 PRD 编辑器 (Markdown)
+                                    <span style="font-size:12px;color:#999;font-weight:normal;margin-left:8px;">编辑后原型实时更新</span>
+                                </div>
+                                <div class="panel-content">
+                                    <textarea class="markdown-editor" id="prd-editor" style="min-height:600px;"># 出库管理系统 PRD
+
+## 1. 需求背景
+仓库出库作业目前依赖人工操作，效率低下且容易出错。需要开发一套出库管理系统，实现波次拣货、面单打印、库存扣减的自动化。
+
+## 2. 用户故事
+- 作为仓库管理员，我希望能够按波次批量拣货，以便于提高拣货效率
+- 作为发货人员，我希望能够一键打印面单，以便于快速发货
+- 作为库存管理员，我希望出库后自动扣减库存，以便于实时掌握库存状态
+
+## 3. 功能需求
+
+### 3.1 出库订单管理
+- 支持出库订单的增删改查
+- 支持按货主、波次规则、线路筛选
+- 支持批量导入导出
+
+### 3.2 波次拣货
+- 支持按规则生成拣货波次
+- 支持拣货路径优化
+- 支持拣货完成确认
+
+### 3.3 面单打印
+- 支持热敏纸打印
+- 支持 A4 面单打印
+- 支持批量打印
+
+## 4. 非功能性需求
+- 系统响应时间 < 2s
+- 支持 1000+ 并发用户
+- 数据备份与恢复机制</textarea>
+                                </div>
+                            </div>
+
+                            <!-- 右列：章节 + 原型穿插 -->
+                            <div class="doc-sections-col" id="prd-sections-view">
+                                <!-- 由 JS 动态渲染 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 交互动作清单 -->
+                        <div class="result-section" style="margin-top: 24px;">
+                            <div class="result-title">🎮 交互动作清单</div>
+                            <div class="interaction-list" id="interaction-list">
+                                <div class="interaction-item">
+                                    <div class="interaction-target">[新增] 按钮</div>
+                                    <div class="interaction-desc">点击弹出全屏/半屏对话框，用于录入新数据</div>
+                                </div>
+                                <div class="interaction-item">
+                                    <div class="interaction-target">[导出] 按钮</div>
+                                    <div class="interaction-desc">支持导出当前筛选条件下的数据列表</div>
+                                </div>
+                                <div class="interaction-item">
+                                    <div class="interaction-target">表格 [编辑]</div>
+                                    <div class="interaction-desc">点击跳转至详情编辑页，支持修改信息</div>
+                                </div>
+                                <div class="interaction-item">
+                                    <div class="interaction-target">筛选区域</div>
+                                    <div class="interaction-desc">支持多条件组合筛选，点击[查询]执行筛选</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 导出选项 -->
+                        <div class="result-section" style="margin-top: 24px;">
+                            <div class="result-title">📤 导出文档</div>
+                            <div class="export-options">
+                                <button type="button" class="export-card" id="word-export-btn" style="border:none;background:#fff;font-family:inherit;cursor:pointer;width:100%;">
+                                    <div class="export-icon">📄</div>
+                                    <div class="export-title">Word 导出</div>
+                                    <div class="export-desc">包含高保真原型截图及交互表格<br>适合提交评审</div>
+                                </button>
+                                <button type="button" class="export-card" onclick="exportMarkdown()" style="border:none;background:#fff;font-family:inherit;cursor:pointer;width:100%;">
+                                    <div class="export-icon">📝</div>
+                                    <div class="export-title">Markdown 导出</div>
+                                    <div class="export-desc">纯文本 Markdown 格式<br>适合版本管理和协作编辑</div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HIDDEN: 原型模板（供 JS 克隆用，不显示） -->
+                <template id="template-wms">
+                            <div class="wms-prototype">
+                                <div class="proto-header">
+                                    <div class="proto-logo">📦 WMS 仓储系统</div>
+                                    <div class="proto-breadcrumb">仓储中心 / 出库管理 / 出库订单</div>
+                                    <div class="proto-user">
+                                        <span>🔔</span>
+                                        <span>👤 管理员</span>
+                                    </div>
+                                </div>
+                                <div class="proto-body">
+                                    <div class="proto-sidebar">
+                                        <div class="proto-menu-item">🏠 首页</div>
+                                        <div class="proto-menu-item">📊 运营中心</div>
+                                        <div class="proto-menu-item">📋 订单中心</div>
+                                        <div class="proto-menu-item">🚚 运输中心</div>
+                                        <div class="proto-menu-item active">📦 仓储中心</div>
+                                        <div class="proto-submenu">├ 入库管理</div>
+                                        <div class="proto-submenu">├ 出库管理</div>
+                                        <div class="proto-submenu">└ 库存管理</div>
+                                    </div>
+                                    <div class="proto-main">
+                                        <div class="proto-tabs">
+                                            <div class="proto-tab active">出库订单</div>
+                                            <div class="proto-tab" style="opacity:0.5">×</div>
+                                        </div>
+                                        <div class="proto-filter">
+                                            <div class="proto-filter-item">
+                                                <span>货主名称:</span>
+                                                <select class="proto-select"><option>请选择</option></select>
+                                            </div>
+                                            <div class="proto-filter-item">
+                                                <span>波次规则:</span>
+                                                <select class="proto-select"><option>请选择</option></select>
+                                            </div>
+                                            <div class="proto-filter-item">
+                                                <span>线路:</span>
+                                                <select class="proto-select"><option>请选择</option></select>
+                                            </div>
+                                            <button class="proto-btn primary">查询</button>
+                                            <button class="proto-btn">重置</button>
+                                        </div>
+                                        <div class="proto-actions">
+                                            <button class="proto-btn primary">+ 新增</button>
+                                            <button class="proto-btn">导入</button>
+                                            <button class="proto-btn">导出</button>
+                                            <button class="proto-btn">直接打印 ▼</button>
+                                            <button class="proto-btn">预览打印 ▼</button>
+                                        </div>
+                                        <table class="proto-table">
+                                            <thead>
+                                                <tr>
+                                                    <th><input type="checkbox"></th>
+                                                    <th>序号</th>
+                                                    <th>出库单号</th>
+                                                    <th>货主</th>
+                                                    <th>单据类型</th>
+                                                    <th>状态</th>
+                                                    <th>操作</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><input type="checkbox"></td>
+                                                    <td>1</td>
+                                                    <td>SDAY20250407001</td>
+                                                    <td>大通物流</td>
+                                                    <td>快速出库</td>
+                                                    <td><span class="tag tag-green">发运完成</span></td>
+                                                    <td><a href="#">修改</a> <a href="#">详情</a></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><input type="checkbox"></td>
+                                                    <td>2</td>
+                                                    <td>SDAY20250407002</td>
+                                                    <td>顺丰速运</td>
+                                                    <td>标准出库</td>
+                                                    <td><span class="tag tag-orange">拣货中</span></td>
+                                                    <td><a href="#">修改</a> <a href="#">详情</a></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><input type="checkbox"></td>
+                                                    <td>3</td>
+                                                    <td>SDAY20250407003</td>
+                                                    <td>京东物流</td>
+                                                    <td>快速出库</td>
+                                                    <td><span class="tag tag-red">待处理</span></td>
+                                                    <td><a href="#">修改</a> <a href="#">详情</a></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="proto-pagination">
+                                            <span>共 10 条</span>
+                                            <button class="proto-page-btn">上一页</button>
+                                            <button class="proto-page-btn" style="background:#1890ff;color:#fff;border-color:#1890ff;">1</button>
+                                            <button class="proto-page-btn">2</button>
+                                            <button class="proto-page-btn">下一页</button>
+                                            <select class="proto-select" style="width:80px;">
+                                                <option>10条/页</option>
+                                                <option>20条/页</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- 原型模板：宠物健康平台 -->
+                        <template id="template-pet">
+                            <div class="wms-prototype">
+                                <div class="proto-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                    <div class="proto-logo">🐾 宠物健康管家</div>
+                                    <div class="proto-breadcrumb">首页 / 宠物档案 / 健康记录</div>
+                                    <div class="proto-user">
+                                        <span>🔔</span>
+                                        <span>👤 铲屎官</span>
+                                    </div>
+                                </div>
+                                <div class="proto-body">
+                                    <div class="proto-sidebar" style="background: linear-gradient(180deg, #667eea 0%, #764ba2 100%);">
+                                        <div class="proto-menu-item">🏠 首页</div>
+                                        <div class="proto-menu-item active">🐱 我的宠物</div>
+                                        <div class="proto-submenu">├ 宠物档案</div>
+                                        <div class="proto-submenu">├ 健康记录</div>
+                                        <div class="proto-submenu">└ 疫苗提醒</div>
+                                        <div class="proto-menu-item">📚 宠物百科</div>
+                                        <div class="proto-menu-item">🗺️ 附近服务</div>
+                                        <div class="proto-menu-item">💬 宠友社区</div>
+                                        <div class="proto-menu-item">⚙️ 设置</div>
+                                    </div>
+                                    <div class="proto-main">
+                                        <div class="proto-tabs">
+                                            <div class="proto-tab active">🐱 咪咪 (2岁)</div>
+                                            <div class="proto-tab">🐶 旺财 (3岁)</div>
+                                            <div class="proto-tab" style="opacity:0.5">+ 添加宠物</div>
+                                        </div>
+                                        <div class="proto-filter">
+                                            <div class="proto-filter-item">
+                                                <span>记录类型:</span>
+                                                <select class="proto-select"><option>全部记录</option><option>疫苗接种</option><option>体检报告</option><option>驱虫记录</option></select>
+                                            </div>
+                                            <div class="proto-filter-item">
+                                                <span>时间范围:</span>
+                                                <select class="proto-select"><option>最近一年</option><option>最近半年</option><option>全部</option></select>
+                                            </div>
+                                            <button class="proto-btn primary">查询</button>
+                                            <button class="proto-btn">重置</button>
+                                        </div>
+                                        <div class="proto-actions">
+                                            <button class="proto-btn primary">+ 新增记录</button>
+                                            <button class="proto-btn">📅 预约提醒</button>
+                                            <button class="proto-btn">📤 导出档案</button>
+                                            <button class="proto-btn">📊 健康报告</button>
+                                        </div>
+                                        <table class="proto-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>日期</th>
+                                                    <th>记录类型</th>
+                                                    <th>项目</th>
+                                                    <th>医院/机构</th>
+                                                    <th>下次提醒</th>
+                                                    <th>状态</th>
+                                                    <th>操作</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>2025-04-01</td>
+                                                    <td>疫苗接种</td>
+                                                    <td>猫三联 (第3针)</td>
+                                                    <td>爱宠动物医院</td>
+                                                    <td>2026-04-01</td>
+                                                    <td><span class="tag tag-green">已完成</span></td>
+                                                    <td><a href="#">详情</a> <a href="#">编辑</a></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2025-03-15</td>
+                                                    <td>体检</td>
+                                                    <td>年度全面体检</td>
+                                                    <td>瑞派宠物医院</td>
+                                                    <td>2026-03-15</td>
+                                                    <td><span class="tag tag-green">健康</span></td>
+                                                    <td><a href="#">详情</a> <a href="#">编辑</a></td>
+                                                </tr>
+                                                <tr>
+                                                    <td>2025-02-20</td>
+                                                    <td>驱虫</td>
+                                                    <td>体内外驱虫</td>
+                                                    <td>爱宠动物医院</td>
+                                                    <td>2025-05-20</td>
+                                                    <td><span class="tag tag-orange">即将到期</span></td>
+                                                    <td><a href="#">详情</a> <a href="#">编辑</a></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="proto-pagination">
+                                            <span>共 12 条记录</span>
+                                            <button class="proto-page-btn">上一页</button>
+                                            <button class="proto-page-btn" style="background:#1890ff;color:#fff;border-color:#1890ff;">1</button>
+                                            <button class="proto-page-btn">2</button>
+                                            <button class="proto-page-btn">下一页</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                        
+                        <!-- 原型模板：通用管理系统 -->
+                        <template id="template-generic">
+                            <div class="wms-prototype">
+                                <div class="proto-header">
+                                    <div class="proto-logo">📊 智能管理平台</div>
+                                    <div class="proto-breadcrumb">管理中心 / 数据概览</div>
+                                    <div class="proto-user">
+                                        <span>🔔</span>
+                                        <span>👤 管理员</span>
+                                    </div>
+                                </div>
+                                <div class="proto-body">
+                                    <div class="proto-sidebar">
+                                        <div class="proto-menu-item active">🏠 首页</div>
+                                        <div class="proto-menu-item">📈 数据报表</div>
+                                        <div class="proto-menu-item">👥 用户管理</div>
+                                        <div class="proto-menu-item">⚙️ 系统设置</div>
+                                    </div>
+                                    <div class="proto-main">
+                                        <div class="proto-tabs">
+                                            <div class="proto-tab active">数据概览</div>
+                                            <div class="proto-tab" style="opacity:0.5">×</div>
+                                        </div>
+                                        <div class="proto-filter">
+                                            <div class="proto-filter-item">
+                                                <span>时间范围:</span>
+                                                <select class="proto-select"><option>最近7天</option><option>最近30天</option><option>自定义</option></select>
+                                            </div>
+                                            <button class="proto-btn primary">查询</button>
+                                            <button class="proto-btn">重置</button>
+                                        </div>
+                                        <div class="proto-actions">
+                                            <button class="proto-btn primary">+ 新增</button>
+                                            <button class="proto-btn">导出</button>
+                                            <button class="proto-btn">批量操作 ▼</button>
+                                        </div>
+                                        <table class="proto-table">
+                                            <thead>
+                                                <tr>
+                                                    <th><input type="checkbox"></th>
+                                                    <th>ID</th>
+                                                    <th>名称</th>
+                                                    <th>状态</th>
+                                                    <th>创建时间</th>
+                                                    <th>操作</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td><input type="checkbox"></td>
+                                                    <td>001</td>
+                                                    <td>示例数据 1</td>
+                                                    <td><span class="tag tag-green">正常</span></td>
+                                                    <td>2025-04-01</td>
+                                                    <td><a href="#">编辑</a> <a href="#">删除</a></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><input type="checkbox"></td>
+                                                    <td>002</td>
+                                                    <td>示例数据 2</td>
+                                                    <td><span class="tag tag-orange">待审核</span></td>
+                                                    <td>2025-04-02</td>
+                                                    <td><a href="#">编辑</a> <a href="#">删除</a></td>
+                                                </tr>
+                                                <tr>
+                                                    <td><input type="checkbox"></td>
+                                                    <td>003</td>
+                                                    <td>示例数据 3</td>
+                                                    <td><span class="tag tag-red">已禁用</span></td>
+                                                    <td>2025-04-03</td>
+                                                    <td><a href="#">编辑</a> <a href="#">删除</a></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="proto-pagination">
+                                            <span>共 100 条</span>
+                                            <button class="proto-page-btn">上一页</button>
+                                            <button class="proto-page-btn" style="background:#1890ff;color:#fff;border-color:#1890ff;">1</button>
+                                            <button class="proto-page-btn">2</button>
+                                            <button class="proto-page-btn">3</button>
+                                            <button class="proto-page-btn">下一页</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+
+            </div>
+        </main>
+    </div>
+
+    <!-- html2canvas 用于原型截图 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        let currentStage = 1;
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderPRDSections();
+            document.getElementById('prd-editor').addEventListener('input', function() {
+                clearTimeout(window._prdDebounce);
+                window._prdDebounce = setTimeout(() => {
+                    renderPRDSections();
+                }, 400);
+            });
+            // 绑定 Word 导出按钮事件
+            const wordExportBtn = document.getElementById('word-export-btn');
+            if (wordExportBtn) {
+                wordExportBtn.addEventListener('click', exportWord);
+            }
+        });
+        
+        // 导航切换
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const stage = parseInt(this.dataset.stage);
+                goToStage(stage);
+            });
+        });
+        
+        function goToStage(stage) {
+            currentStage = stage;
+            
+            // 更新导航
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`.menu-item[data-stage="${stage}"]`).classList.add('active');
+            
+            // 更新进度条
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 < stage) {
+                    step.classList.add('completed');
+                    step.querySelector('.progress-dot').textContent = '✓';
+                } else if (index + 1 === stage) {
+                    step.classList.add('active');
+                    step.querySelector('.progress-dot').textContent = index + 1;
+                } else {
+                    step.querySelector('.progress-dot').textContent = index + 1;
+                }
+            });
+            
+            // 更新内容区
+            document.querySelectorAll('.stage-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.getElementById(`stage-${stage}`).classList.remove('hidden');
+            
+            // 更新面包屑
+            const stageNames = ['', '需求孵化', '方案论证', '文档与原型'];
+            document.getElementById('current-stage').textContent = stageNames[stage];
+            
+            // 进入阶段三时刷新 PRD 章节视图
+            if (stage === 3) {
+                renderPRDSections();
+            }
+        }
+        
+        function nextStage() {
+            if (currentStage < 3) {
+                goToStage(currentStage + 1);
+            }
+        }
+        
+        function resetAll() {
+            if (confirm('确定要重置所有内容吗？')) {
+                document.getElementById('raw-requirement').value = '';
+                document.getElementById('parse-result').classList.add('hidden');
+                document.getElementById('comparison-result').classList.add('hidden');
+                goToStage(1);
+            }
+        }
+        
+        // 存储解析结果供后续阶段使用
+        let parsedRequirement = null;
+        let rawRequirementText = '';
+
+        // 阶段一：解析需求 - 根据输入内容智能提取
+        function parseRequirement() {
+            const text = document.getElementById('raw-requirement').value.trim();
+            if (!text) {
+                alert('请输入原始需求描述');
+                return;
+            }
+            
+            rawRequirementText = text;
+            
+            // 基于输入内容智能提取五要素
+            const elements = extractElements(text);
+            parsedRequirement = { elements, text };
+            
+            document.getElementById('element-role').textContent = elements.role;
+            document.getElementById('element-scenario').textContent = elements.scenario;
+            document.getElementById('element-goal').textContent = elements.goal;
+            document.getElementById('element-feature').textContent = elements.feature;
+            document.getElementById('element-value').textContent = elements.value;
+            
+            // 基于提取的内容生成相关调研问题
+            const questions = generateQuestions(elements, text);
+            
+            const questionList = document.getElementById('question-list');
+            questionList.innerHTML = questions.map((q, i) => `
+                <div class="question-item">
+                    <div class="question-num">${i + 1}</div>
+                    <div class="question-text">${q}</div>
+                </div>
+            `).join('');
+            
+            // 同步更新阶段三的 PRD 内容
+            updatePRDContent(elements, text);
+            
+            // 同步更新原型预览
+            updatePrototypeByRequirement(text);
+            
+            document.getElementById('parse-result').classList.remove('hidden');
+        }
+        
+        // 根据需求类型更新原型（保留兼容性）
+        function updatePrototypeByRequirement(text) {
+            // 新架构中 PRD 编辑后自动 renderPRDSections
+        }
+        
+        // 更新交互清单
+        function updateInteractionList(type) {
+            const list = document.getElementById('interaction-list');
+            if (!list) return;
+            let interactions = [];
+            if (type === 'pet') {
+                interactions = [
+                    { target: '[新增记录] 按钮', desc: '点击弹出表单，录入宠物健康记录（疫苗/体检/驱虫）' },
+                    { target: '[预约提醒] 按钮', desc: '设置下次疫苗/体检的提醒时间和方式' },
+                    { target: '[健康报告] 按钮', desc: '生成宠物健康趋势分析报告' },
+                    { target: '宠物标签切换', desc: '点击切换不同宠物的档案视图' },
+                    { target: '筛选区域', desc: '支持按记录类型、时间范围筛选健康记录' }
+                ];
+            } else if (type === 'wms') {
+                interactions = [
+                    { target: '[新增] 按钮', desc: '点击弹出全屏/半屏对话框，用于录入新出库订单' },
+                    { target: '[直接打印] 下拉', desc: '提供"热敏纸打印"和"A4面单打印"两种选项' },
+                    { target: '表格 [修改]', desc: '点击跳转至订单详情编辑页，支持修改订单信息' },
+                    { target: '筛选区域', desc: '支持按货主、波次规则、线路组合筛选，点击[查询]执行筛选' }
+                ];
+            } else {
+                interactions = [
+                    { target: '[新增] 按钮', desc: '点击弹出对话框，用于录入新数据' },
+                    { target: '[导出] 按钮', desc: '支持导出当前筛选条件下的数据列表' },
+                    { target: '表格 [编辑]', desc: '点击跳转至详情编辑页，支持修改信息' },
+                    { target: '筛选区域', desc: '支持多条件组合筛选，点击[查询]执行筛选' }
+                ];
+            }
+            list.innerHTML = interactions.map(item => `
+                <div class="interaction-item">
+                    <div class="interaction-target">${item.target}</div>
+                    <div class="interaction-desc">${item.desc}</div>
+                </div>
+            `).join('');
+        }
+        
+        // 渲染原型（兼容旧代码）
+        function renderPrototype(type) {
+            // 新架构无需单一原型容器，原型在各章节内渲染
+        }
+        
+        // 根据解析结果更新 PRD 内容
+        function updatePRDContent(elements, text) {
+            // 从产品名称中提取
+            let productName = '智能管理系统';
+            if (text.includes('宠物')) productName = '宠物健康与生活管理平台';
+            else if (text.includes('仓库') || text.includes('出库')) productName = '智能仓储管理系统';
+            else if (text.includes('医疗') || text.includes('健康')) productName = '智慧医疗管理平台';
+            else if (text.includes('教育') || text.includes('学习')) productName = '在线教育平台';
+            else if (text.includes('社交')) productName = '社交互动平台';
+            
+            // 生成功能模块
+            const featureModules = generateFeatureModules(elements);
+            
+            // 生成用户故事
+            const userStories = generateUserStories(elements);
+            
+            const prdContent = `# ${productName} PRD
+
+## 1. 需求背景
+${text}
+
+## 2. 用户故事
+${userStories}
+
+## 3. 功能需求
+
+### 3.1 ${elements.scenario}模块
+${featureModules}
+
+## 4. 非功能性需求
+- 系统响应时间 < 2s
+- 支持高并发用户访问
+- 数据安全与隐私保护`;
+
+            document.getElementById('prd-editor').value = prdContent;
+            renderPRDSections();
+            updateMarkdownPreview();
+            updateTOCPreview();
+        }
+        
+        // 生成功能模块详情
+        function generateFeatureModules(elements) {
+            const features = elements.feature.split('、');
+            let modules = '';
+            
+            features.forEach((feature, index) => {
+                modules += `- ${feature}功能\n`;
+                modules += `  - 支持${feature}的创建、编辑、查询\n`;
+                modules += `  - 提供${feature}的数据统计与分析\n`;
+                if (index < features.length - 1) modules += '\n';
+            });
+            
+            return modules;
+        }
+        
+        // 生成用户故事
+        function generateUserStories(elements) {
+            const roles = elements.role.split(/[、/]/);
+            let stories = '';
+            
+            roles.forEach(role => {
+                stories += `- 作为${role.trim()}，我希望能够${elements.goal}，以便于${elements.value}\n`;
+            });
+            
+            return stories;
+        }
+        
+        // 智能提取五要素
+        function extractElements(text) {
+            const lowerText = text.toLowerCase();
+            
+            // 识别用户角色
+            let role = '目标用户群体';
+            const rolePatterns = [
+                { pattern: /养宠|铲屎官|宠物主人|宠主/, role: '宠物主人/铲屎官' },
+                { pattern: /仓库|仓储|库管/, role: '仓库管理员' },
+                { pattern: /医生|患者|病人/, role: '医护人员/患者' },
+                { pattern: /学生|老师|教师|家长/, role: '学生/教师/家长' },
+                { pattern: /司机|乘客|车主/, role: '司机/乘客' },
+                { pattern: /商家|卖家|店主/, role: '商家/卖家' },
+                { pattern: /运营|产品|经理/, role: '运营人员/产品经理' }
+            ];
+            for (const { pattern, role: r } of rolePatterns) {
+                if (pattern.test(text)) { role = r; break; }
+            }
+            
+            // 识别使用场景
+            let scenario = '核心业务场景';
+            const scenarioPatterns = [
+                { pattern: /健康|医疗|档案|疫苗|体检/, scenario: '宠物健康管理' },
+                { pattern: /社交|社区|交友|互动/, scenario: '社交互动场景' },
+                { pattern: /地图|定位|导航|位置/, scenario: '地图定位服务' },
+                { pattern: /出库|入库|仓储|库存/, scenario: '仓储物流管理' },
+                { pattern: /订单|购买|支付|交易/, scenario: '订单交易处理' },
+                { pattern: /学习|课程|教学|教育/, scenario: '在线学习场景' }
+            ];
+            for (const { pattern, scenario: s } of scenarioPatterns) {
+                if (pattern.test(text)) { scenario = s; break; }
+            }
+            
+            // 识别核心目标
+            let goal = '提升业务效率';
+            if (text.includes('痛点') || text.includes('问题')) {
+                const painMatch = text.match(/[""']([^""']*?痛点[^""']*?)[""']/);
+                if (painMatch) goal = `解决${painMatch[1]}`;
+            }
+            if (text.includes('旨在') || text.includes('目标') || text.includes('打造')) {
+                goal = '提供一站式解决方案';
+            }
+            
+            // 识别关键功能
+            let feature = '核心功能模块';
+            const features = [];
+            const featureMatches = text.match(/\*\*([^*]+)\*\*/g);
+            if (featureMatches) {
+                featureMatches.forEach(match => {
+                    const f = match.replace(/\*\*/g, '');
+                    if (f.length < 20) features.push(f);
+                });
+            }
+            if (features.length > 0) {
+                feature = features.slice(0, 4).join('、');
+            } else {
+                // 从文本中提取关键词
+                if (text.includes('档案')) features.push('数字化档案');
+                if (text.includes('提醒')) features.push('自动化提醒');
+                if (text.includes('百科')) features.push('知识百科');
+                if (text.includes('地图')) features.push('地图服务');
+                feature = features.length > 0 ? features.join('、') : '待进一步调研确定';
+            }
+            
+            // 识别业务价值
+            let value = '提升用户体验，创造业务价值';
+            if (text.includes('门槛')) value = '降低使用门槛，提升用户满意度';
+            if (text.includes('效率')) value = '提高操作效率，节省时间成本';
+            if (text.includes('健康')) value = '改善健康管理，提升生活质量';
+            if (text.includes('社交')) value = '拓展社交圈，增强用户粘性';
+            
+            return { role, scenario, goal, feature, value };
+        }
+        
+        // 基于提取的要素生成调研问题
+        function generateQuestions(elements, text) {
+            const questions = [];
+            
+            // 根据角色生成问题
+            if (elements.role.includes('宠物')) {
+                questions.push('目标用户的宠物类型分布如何？（猫/狗/其他）');
+                questions.push('用户的养宠经验水平如何？（新手/资深）');
+                questions.push('用户目前的宠物健康管理方式是什么？');
+            } else if (elements.role.includes('仓库')) {
+                questions.push('当前仓库的日均订单处理量是多少？');
+                questions.push('仓库作业人员的技术熟练度如何？');
+                questions.push('现有系统的痛点和瓶颈在哪里？');
+            } else {
+                questions.push(`目标用户${elements.role}的核心诉求是什么？`);
+                questions.push('用户当前如何解决相关问题？');
+            }
+            
+            // 根据场景生成问题
+            if (elements.scenario.includes('健康')) {
+                questions.push('宠物健康档案需要包含哪些核心信息？');
+                questions.push('疫苗/体检提醒的提前时间如何设置？');
+                questions.push('是否需要对接宠物医院/诊所的数据？');
+            } else if (elements.scenario.includes('社交')) {
+                questions.push('用户期望的社交互动形式是什么？');
+                questions.push('是否需要地理位置匹配的社交功能？');
+            }
+            
+            // 根据功能生成问题
+            if (elements.feature.includes('提醒')) {
+                questions.push('提醒的触发条件和频率如何设置？');
+                questions.push('用户偏好的提醒方式是什么？（推送/短信/微信）');
+            }
+            if (elements.feature.includes('地图')) {
+                questions.push('地图服务需要展示哪些 POI 信息？');
+                questions.push('是否需要导航/路线规划功能？');
+            }
+            
+            // 通用问题
+            questions.push('目标用户群体的规模大概是多少？');
+            questions.push('用户愿意为此类产品支付的费用范围？');
+            questions.push('竞品分析：市场上是否有类似产品？差异化优势在哪里？');
+            
+            return questions.slice(0, 6);
+        }
+        
+        // 阶段二：生成技术方案对比
+        function generateComparison() {
+            const solutions = [
+                { name: '自研开发', cycle: '3个月', difficulty: '高', cost: '低', extensible: '高', recommend: '推荐' },
+                { name: '采购 SaaS', cycle: '2周', difficulty: '低', cost: '高', extensible: '低', recommend: '备选' },
+                { name: '外包定制', cycle: '2个月', difficulty: '中', cost: '中', extensible: '中', recommend: '可选' }
+            ];
+            
+            const tbody = document.getElementById('comparison-tbody');
+            tbody.innerHTML = solutions.map(s => `
+                <tr>
+                    <td><strong>${s.name}</strong></td>
+                    <td>${s.cycle}</td>
+                    <td><span class="tag ${s.difficulty === '高' ? 'tag-red' : s.difficulty === '中' ? 'tag-orange' : 'tag-green'}">${s.difficulty}</span></td>
+                    <td><span class="tag ${s.cost === '高' ? 'tag-red' : s.cost === '中' ? 'tag-orange' : 'tag-green'}">${s.cost}</span></td>
+                    <td><span class="tag ${s.extensible === '高' ? 'tag-green' : s.extensible === '中' ? 'tag-orange' : 'tag-red'}">${s.extensible}</span></td>
+                    <td><span class="tag ${s.recommend === '推荐' ? 'tag-green' : 'tag-orange'}">${s.recommend}</span></td>
+                </tr>
+            `).join('');
+            
+            document.getElementById('comparison-result').classList.remove('hidden');
+        }
+        
+        // ═══════════════════════════════════════════════════════════
+        //  阶段三核心函数：PRD 章节解析 + 原型动态生成
+        // ═══════════════════════════════════════════════════════════
+
+        /**
+         * 解析 PRD Markdown → 章节树
+         * 返回 [{level:1|2|3, title, body, id}, ...]
+         */
+        function parsePRDSections(markdown) {
+            const lines = markdown.split('\n');
+            const sections = [];
+            let currentSection = null;
+            let sectionIdx = 0;
+
+            lines.forEach(line => {
+                const h3 = line.match(/^###\s+(.+)$/);
+                const h2 = line.match(/^##\s+(.+)$/);
+                const h1 = line.match(/^#\s+(.+)$/);
+
+                if (h3) {
+                    if (currentSection) sections.push(currentSection);
+                    currentSection = { level: 3, title: h3[1].trim(), body: '', id: 'sec-' + (sectionIdx++) };
+                } else if (h2) {
+                    if (currentSection) sections.push(currentSection);
+                    currentSection = { level: 2, title: h2[1].trim(), body: '', id: 'sec-' + (sectionIdx++) };
+                } else if (h1) {
+                    if (currentSection) sections.push(currentSection);
+                    currentSection = { level: 1, title: h1[1].trim(), body: '', id: 'sec-' + (sectionIdx++) };
+                } else {
+                    if (currentSection) currentSection.body += line + '\n';
+                }
+            });
+            if (currentSection) sections.push(currentSection);
+            return sections;
+        }
+
+        /**
+         * 判断该章节是否需要生成原型（仅 h3 且非纯描述性章节）
+         */
+        function needsPrototype(section) {
+            if (section.level !== 3) return false;
+            const t = section.title;
+            const noProto = /背景|故事|非功能|性能|安全|技术栈|概述|说明|目标|价值|需求|架构/;
+            return !noProto.test(t);
+        }
+
+        /**
+         * 根据标题+正文关键词识别 7 种原型 UI 模式
+         * 优先级：特定业务动词 > 通用管理词 > 统计词
+         */
+        function detectProtoMode(title, body) {
+            const full = (title + ' ' + body).toLowerCase();
+            // 特定业务场景（高优先级）
+            if (/打印|面单|标签|热敏|快递单/.test(full)) return 'print';
+            if (/审批|流程|工作流|发起|待办|签批|节点/.test(full)) return 'workflow';
+            if (/拣货|波次|路径|任务分配|调度|排班/.test(full)) return 'task';
+            if (/导入|上传|批量|excel|csv/.test(full)) return 'import';
+            // 配置类
+            if (/配置|设置|参数|规则|模板|策略/.test(full)) return 'config';
+            // 档案/记录管理类（优先于统计）- 包含档案、记录、信息、资料、会员、客户、商品等
+            if (/档案|记录|信息|资料|会员|客户|商品|宠物|订单|库存|百科|词条/.test(full)) return 'list';
+            // 纯统计/看板类（没有其他管理词时才触发）
+            if (/统计|报表|图表|看板|概览|dashboard|趋势/.test(full)) return 'dashboard';
+            // 默认列表
+            return 'list';
+        }
+
+        /**
+         * 从章节正文提取列表字段（用于生成表头）
+         */
+        function extractFields(title, body) {
+            const lines = body.split('\n').filter(l => /^\s*[-*]/.test(l));
+            const fields = lines.map(l => l.replace(/^\s*[-*]\s*/, '').replace(/[:：].*/,'').trim()).filter(f => f.length > 0 && f.length < 20);
+            // 保底字段
+            const defaults = {
+                list:      ['编号','名称','状态','操作'],
+                dashboard: ['指标','今日','本周','趋势'],
+                workflow:  ['申请单号','申请人','流程状态','操作'],
+                print:     ['单号','收件人','地址','操作'],
+                task:      ['任务编号','负责人','优先级','操作'],
+                config:    ['参数名','当前值','描述','操作'],
+                import:    ['文件名','记录数','状态','操作']
+            };
+            const mode = detectProtoMode(title, body);
+            return fields.length >= 2 ? fields.slice(0, 4) : defaults[mode];
+        }
+
+        /**
+         * 根据章节 + 系统名称 生成对应原型 HTML
+         * 支持 7 种模式：list / dashboard / workflow / print / task / config / import
+         */
+        function generateModulePrototype(section, systemName) {
+            const mode = detectProtoMode(section.title, section.body);
+            const fields = extractFields(section.title, section.body);
+            const sysName = systemName || '业务管理系统';
+            const modeName = { list:'列表管理', dashboard:'数据看板', workflow:'审批流程', print:'打印管理', task:'任务管理', config:'参数配置', import:'批量导入' }[mode] || '列表管理';
+
+            const headerHTML = `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:#001529;color:#fff;border-radius:4px 4px 0 0;font-size:12px;">
+                    <span>📦 ${sysName}</span>
+                    <span style="color:#91d5ff;">${section.title}</span>
+                    <span>👤 管理员 &nbsp;🔔</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:6px;padding:6px 14px;background:#f0f2f5;border-bottom:1px solid #d9d9d9;font-size:11px;color:#595959;">
+                    <span>🏠 首页</span><span>›</span><span>${modeName}</span><span>›</span><span style="color:#1890ff;">${section.title}</span>
+                </div>`;
+
+            if (mode === 'dashboard') {
+                return `<div style="font-size:12px;font-family:sans-serif;">
+                    ${headerHTML}
+                    <div style="padding:12px;background:#f5f5f5;">
+                        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+                            ${['今日处理量','待处理数','完成率','异常数'].map((label,i)=>{
+                                const vals=['1,284','47','94.2%','12'];
+                                const colors=['#1890ff','#faad14','#52c41a','#ff4d4f'];
+                                return `<div style="background:#fff;border-radius:4px;padding:10px;text-align:center;border-top:3px solid ${colors[i]};">
+                                    <div style="font-size:20px;font-weight:bold;color:${colors[i]};">${vals[i]}</div>
+                                    <div style="color:#8c8c8c;font-size:11px;margin-top:4px;">${label}</div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+                            <div style="background:#fff;border-radius:4px;padding:10px;">
+                                <div style="font-size:12px;font-weight:600;color:#333;margin-bottom:8px;">📈 趋势图（近7日）</div>
+                                <div style="height:80px;background:linear-gradient(135deg,#e6f4ff 0%,#bae0ff 100%);border-radius:4px;display:flex;align-items:flex-end;justify-content:space-around;padding:8px;">
+                                    ${[60,75,55,90,80,70,94].map(h=>`<div style="width:20px;height:${h}%;background:#1890ff;border-radius:2px 2px 0 0;opacity:0.8;"></div>`).join('')}
+                                </div>
+                            </div>
+                            <div style="background:#fff;border-radius:4px;padding:10px;">
+                                <div style="font-size:12px;font-weight:600;color:#333;margin-bottom:8px;">🥧 状态分布</div>
+                                <div style="height:80px;background:conic-gradient(#52c41a 0 60%,#faad14 60% 80%,#ff4d4f 80% 100%);border-radius:50%;width:80px;margin:0 auto;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (mode === 'workflow') {
+                const steps = ['发起申请','部门审批','复核确认','完成'];
+                return `<div style="font-size:12px;font-family:sans-serif;">
+                    ${headerHTML}
+                    <div style="padding:12px;background:#f5f5f5;">
+                        <div style="background:#fff;border-radius:4px;padding:10px;margin-bottom:10px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;">
+                                ${steps.map((s,i)=>`
+                                    <div style="display:flex;align-items:center;flex:1;">
+                                        <div style="text-align:center;flex:1;">
+                                            <div style="width:28px;height:28px;border-radius:50%;background:${i<2?'#1890ff':'#d9d9d9'};color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:12px;">${i<2?'✓':(i+1)}</div>
+                                            <div style="font-size:10px;color:${i<2?'#1890ff':'#8c8c8c'};margin-top:3px;">${s}</div>
+                                        </div>
+                                        ${i<steps.length-1?'<div style="flex:1;height:2px;background:'+( i<1?'#1890ff':'#d9d9d9')+';"></div>':''}
+                                    </div>`).join('')}
+                            </div>
+                        </div>
+                        <div style="background:#fff;border-radius:4px;overflow:hidden;">
+                            <div style="display:grid;grid-template-columns:${fields.map(()=>'1fr').join(' ')};background:#fafafa;border-bottom:1px solid #f0f0f0;padding:6px 10px;font-weight:600;color:#555;">
+                                ${fields.map(f=>`<span>${f}</span>`).join('')}
+                            </div>
+                            ${[['WF-2025001','张三','审批中','查看'],['WF-2025002','李四','已完成','查看'],['WF-2025003','王五','待发起','发起']].map(row=>`
+                            <div style="display:grid;grid-template-columns:${fields.map(()=>'1fr').join(' ')};padding:6px 10px;border-bottom:1px solid #f5f5f5;color:#555;align-items:center;">
+                                ${row.slice(0,fields.length).map((v,i)=>i===fields.length-1?`<span style="color:#1890ff;cursor:pointer;">${v}</span>`:`<span>${v}</span>`).join('')}
+                            </div>`).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (mode === 'print') {
+                return `<div style="font-size:12px;font-family:sans-serif;">
+                    ${headerHTML}
+                    <div style="padding:12px;background:#f5f5f5;display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div style="background:#fff;border-radius:4px;padding:10px;">
+                            <div style="font-weight:600;margin-bottom:8px;color:#333;">🖨️ 打印设置</div>
+                            <div style="margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                                <span style="color:#595959;width:60px;">打印机</span>
+                                <select style="flex:1;padding:3px 6px;border:1px solid #d9d9d9;border-radius:3px;font-size:11px;"><option>热敏打印机 A</option><option>热敏打印机 B</option></select>
+                            </div>
+                            <div style="margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                                <span style="color:#595959;width:60px;">纸张规格</span>
+                                <select style="flex:1;padding:3px 6px;border:1px solid #d9d9d9;border-radius:3px;font-size:11px;"><option>100×150mm</option><option>A4</option></select>
+                            </div>
+                            <div style="margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+                                <span style="color:#595959;width:60px;">打印份数</span>
+                                <input type="number" value="1" style="flex:1;padding:3px 6px;border:1px solid #d9d9d9;border-radius:3px;font-size:11px;">
+                            </div>
+                            <button style="width:100%;padding:6px;background:#1890ff;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:12px;">🖨️ 开始打印</button>
+                        </div>
+                        <div style="background:#fff;border-radius:4px;padding:10px;">
+                            <div style="font-weight:600;margin-bottom:8px;color:#333;">👁️ 面单预览</div>
+                            <div style="border:1px dashed #d9d9d9;border-radius:4px;padding:8px;text-align:center;">
+                                <div style="font-size:14px;font-weight:bold;margin-bottom:4px;">顺丰速运</div>
+                                <div style="background:#000;color:#fff;font-size:10px;padding:2px 6px;border-radius:2px;margin-bottom:4px;display:inline-block;">SF2025123456</div>
+                                <div style="font-size:10px;color:#595959;text-align:left;margin-top:4px;">
+                                    <div>收: 张三 138****8888</div>
+                                    <div style="color:#333;">北京市朝阳区xxx路xxx号</div>
+                                    <div style="margin-top:4px;color:#8c8c8c;">寄: 仓储中心</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (mode === 'task') {
+                return `<div style="font-size:12px;font-family:sans-serif;">
+                    ${headerHTML}
+                    <div style="padding:12px;background:#f5f5f5;">
+                        <div style="background:#fff;border-radius:4px;padding:10px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <button style="padding:5px 12px;background:#1890ff;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:11px;">⚡ 生成波次</button>
+                            <button style="padding:5px 12px;background:#fff;color:#595959;border:1px solid #d9d9d9;border-radius:3px;cursor:pointer;font-size:11px;">📊 路径优化</button>
+                            <button style="padding:5px 12px;background:#fff;color:#595959;border:1px solid #d9d9d9;border-radius:3px;cursor:pointer;font-size:11px;">📤 导出任务单</button>
+                            <span style="margin-left:auto;font-size:11px;color:#8c8c8c;">当前波次: W-20250408-003 &nbsp;|&nbsp; 待拣: 47 单</span>
+                        </div>
+                        <div style="background:#fff;border-radius:4px;overflow:hidden;">
+                            <div style="display:grid;grid-template-columns:${fields.map(()=>'1fr').join(' ')};background:#fafafa;border-bottom:1px solid #f0f0f0;padding:6px 10px;font-weight:600;color:#555;">
+                                ${fields.map(f=>`<span>${f}</span>`).join('')}
+                            </div>
+                            ${[['T-001','张三','高','操作'],['T-002','李四','中','操作'],['T-003','王五','低','操作']].map((row,ri)=>`
+                            <div style="display:grid;grid-template-columns:${fields.map(()=>'1fr').join(' ')};padding:6px 10px;border-bottom:1px solid #f5f5f5;color:#555;align-items:center;background:${ri%2===0?'#fff':'#fafafa'};">
+                                ${row.slice(0,fields.length).map((v,i)=>{
+                                    if(i===fields.length-1) return `<span style="color:#1890ff;cursor:pointer;">确认完成</span>`;
+                                    if(v==='高') return `<span style="color:#ff4d4f;">● 高</span>`;
+                                    if(v==='中') return `<span style="color:#faad14;">● 中</span>`;
+                                    if(v==='低') return `<span style="color:#52c41a;">● 低</span>`;
+                                    return `<span>${v}</span>`;
+                                }).join('')}
+                            </div>`).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (mode === 'config') {
+                return `<div style="font-size:12px;font-family:sans-serif;">
+                    ${headerHTML}
+                    <div style="padding:12px;background:#f5f5f5;">
+                        <div style="background:#fff;border-radius:4px;padding:12px;">
+                            <div style="font-weight:600;color:#333;margin-bottom:10px;">⚙️ 参数配置</div>
+                            ${[
+                                {label:'波次生成策略', val:'按订单量均分', type:'select'},
+                                {label:'最大波次容量', val:'200', type:'input', unit:'单/波次'},
+                                {label:'自动触发阈值', val:'100', type:'input', unit:'单'},
+                                {label:'拣货超时告警', val:'30', type:'input', unit:'分钟'},
+                                {label:'启用路径优化', val:'已开启', type:'switch'},
+                            ].map(item=>`
+                            <div style="display:flex;align-items:center;padding:8px 0;border-bottom:1px solid #f5f5f5;gap:10px;">
+                                <span style="color:#595959;width:110px;flex-shrink:0;">${item.label}</span>
+                                ${item.type==='select'?`<select style="flex:1;padding:3px 8px;border:1px solid #d9d9d9;border-radius:3px;font-size:11px;"><option>${item.val}</option></select>`
+                                :item.type==='switch'?`<div style="width:36px;height:18px;background:#1890ff;border-radius:10px;position:relative;cursor:pointer;"><div style="width:14px;height:14px;background:#fff;border-radius:50%;position:absolute;right:2px;top:2px;"></div></div><span style="color:#1890ff;font-size:11px;">${item.val}</span>`
+                                :`<input value="${item.val}" style="width:80px;padding:3px 8px;border:1px solid #d9d9d9;border-radius:3px;font-size:11px;"><span style="color:#8c8c8c;font-size:11px;">${item.unit||''}</span>`}
+                            </div>`).join('')}
+                            <div style="margin-top:12px;display:flex;gap:8px;">
+                                <button style="padding:6px 16px;background:#1890ff;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:12px;">💾 保存配置</button>
+                                <button style="padding:6px 16px;background:#fff;color:#595959;border:1px solid #d9d9d9;border-radius:3px;cursor:pointer;font-size:12px;">↺ 恢复默认</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            if (mode === 'import') {
+                return `<div style="font-size:12px;font-family:sans-serif;">
+                    ${headerHTML}
+                    <div style="padding:12px;background:#f5f5f5;">
+                        <div style="background:#fff;border-radius:4px;padding:12px;margin-bottom:10px;">
+                            <div style="font-weight:600;color:#333;margin-bottom:8px;">📁 文件上传</div>
+                            <div style="border:2px dashed #d9d9d9;border-radius:6px;padding:20px;text-align:center;color:#8c8c8c;cursor:pointer;transition:all 0.2s;">
+                                <div style="font-size:24px;margin-bottom:6px;">📂</div>
+                                <div style="font-size:12px;">点击或拖拽文件到此区域上传</div>
+                                <div style="font-size:10px;color:#bfbfbf;margin-top:4px;">支持 .xlsx / .csv，最大 10MB</div>
+                                <button style="margin-top:8px;padding:5px 14px;background:#1890ff;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:11px;">📎 选择文件</button>
+                            </div>
+                            <div style="margin-top:8px;display:flex;gap:8px;">
+                                <a href="#" style="color:#1890ff;font-size:11px;">⬇ 下载导入模板</a>
+                                <span style="color:#d9d9d9;">|</span>
+                                <a href="#" style="color:#1890ff;font-size:11px;">📋 查看字段说明</a>
+                            </div>
+                        </div>
+                        <div style="background:#fff;border-radius:4px;overflow:hidden;">
+                            <div style="padding:6px 10px;background:#fafafa;border-bottom:1px solid #f0f0f0;font-weight:600;color:#555;display:flex;justify-content:space-between;">
+                                <span>导入记录</span><span style="color:#8c8c8c;font-weight:normal;font-size:11px;">最近3次</span>
+                            </div>
+                            ${[['订单数据_0408.xlsx','1,245条','✅ 成功'],['库存盘点_0407.xlsx','892条','✅ 成功'],['历史数据_0406.xlsx','2,100条','⚠️ 部分失败']].map(row=>`
+                            <div style="display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid #f5f5f5;color:#555;align-items:center;">
+                                <span>${row[0]}</span><span style="color:#8c8c8c;">${row[1]}</span><span>${row[2]}</span>
+                            </div>`).join('')}
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            // 默认：list 模式（增删改查列表）
+            const filterFields = fields.slice(0, Math.min(2, fields.length));
+            return `<div style="font-size:12px;font-family:sans-serif;">
+                ${headerHTML}
+                <div style="padding:12px;background:#f5f5f5;">
+                    <div style="background:#fff;border-radius:4px;padding:10px;margin-bottom:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        ${filterFields.map(f=>`<span style="color:#595959;">${f}:</span><input placeholder="请输入" style="width:100px;padding:3px 8px;border:1px solid #d9d9d9;border-radius:3px;font-size:11px;">`).join('')}
+                        <button style="padding:5px 12px;background:#1890ff;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:11px;">🔍 查询</button>
+                        <button style="padding:5px 12px;background:#fff;color:#595959;border:1px solid #d9d9d9;border-radius:3px;cursor:pointer;font-size:11px;">↺ 重置</button>
+                        <button style="margin-left:auto;padding:5px 12px;background:#52c41a;color:#fff;border:none;border-radius:3px;cursor:pointer;font-size:11px;">＋ 新增</button>
+                        <button style="padding:5px 12px;background:#fff;color:#595959;border:1px solid #d9d9d9;border-radius:3px;cursor:pointer;font-size:11px;">📤 导出</button>
+                    </div>
+                    <div style="background:#fff;border-radius:4px;overflow:hidden;">
+                        <div style="display:grid;grid-template-columns:30px ${fields.map(()=>'1fr').join(' ')} 90px;background:#fafafa;border-bottom:1px solid #f0f0f0;padding:7px 10px;font-weight:600;color:#555;font-size:11px;">
+                            <span>☐</span>${fields.map(f=>`<span>${f}</span>`).join('')}<span>操作</span>
+                        </div>
+                        ${[0,1,2,3,4].map(i=>`
+                        <div style="display:grid;grid-template-columns:30px ${fields.map(()=>'1fr').join(' ')} 90px;padding:7px 10px;border-bottom:1px solid #f5f5f5;color:#555;align-items:center;font-size:11px;background:${i%2===0?'#fff':'#fafafa'};">
+                            <span>☐</span>
+                            ${fields.map((f,fi)=>{
+                                if(fi===0) return `<span style="color:#1890ff;cursor:pointer;">${['N-001','N-002','N-003','N-004','N-005'][i]}</span>`;
+                                if(fi===fields.length-1) return `<span><span style="display:inline-block;padding:1px 6px;border-radius:8px;font-size:10px;background:${i<3?'#f6ffed':'#fff7e6'};color:${i<3?'#52c41a':'#fa8c16'};border:1px solid ${i<3?'#b7eb8f':'#ffd591'};">${['正常','正常','正常','待处理','异常'][i]}</span></span>`;
+                                return `<span>示例数据 ${i+1}</span>`;
+                            }).join('')}
+                            <span><a href="#" style="color:#1890ff;text-decoration:none;font-size:11px;">编辑</a> <a href="#" style="color:#ff4d4f;text-decoration:none;font-size:11px;">删除</a></span>
+                        </div>`).join('')}
+                    </div>
+                    <div style="background:#fff;margin-top:4px;border-radius:4px;padding:6px 10px;display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:11px;color:#595959;">
+                        <span>共 128 条</span>
+                        <button style="width:22px;height:22px;border:1px solid #d9d9d9;background:#fff;border-radius:3px;cursor:pointer;">‹</button>
+                        <button style="width:22px;height:22px;border:1px solid #1890ff;background:#1890ff;color:#fff;border-radius:3px;cursor:pointer;">1</button>
+                        <button style="width:22px;height:22px;border:1px solid #d9d9d9;background:#fff;border-radius:3px;cursor:pointer;">2</button>
+                        <button style="width:22px;height:22px;border:1px solid #d9d9d9;background:#fff;border-radius:3px;cursor:pointer;">3</button>
+                        <button style="width:22px;height:22px;border:1px solid #d9d9d9;background:#fff;border-radius:3px;cursor:pointer;">›</button>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        /**
+         * 渲染 PRD 章节+原型穿插视图（主入口）
+         */
+        function renderPRDSections() {
+            const container = document.getElementById('prd-sections-view');
+            if (!container) return;
+
+            const markdown = document.getElementById('prd-editor').value;
+            const sections = parsePRDSections(markdown);
+
+            // 从标题行提取系统名
+            const systemName = markdown.match(/^#\s*(.+?)(?:\s*PRD)?$/m)?.[1] || '管理系统';
+
+            let html = '';
+            sections.forEach(sec => {
+                const badgeClass = { 1:'badge-h1', 2:'badge-h2', 3:'badge-h3' }[sec.level] || 'badge-h3';
+                const levelLabel = { 1:'H1', 2:'H2', 3:'H3' }[sec.level] || 'H3';
+                const needProto = needsPrototype(sec);
+                const mode = needProto ? detectProtoMode(sec.title, sec.body) : null;
+                const modeLabels = { list:'列表', dashboard:'看板', workflow:'审批', print:'打印', task:'任务', config:'配置', import:'导入' };
+                const modeColors = { list:'#1890ff', dashboard:'#722ed1', workflow:'#fa8c16', print:'#13c2c2', task:'#eb2f96', config:'#52c41a', import:'#faad14' };
+
+                // 将正文 Markdown 转为简单 HTML
+                const bodyHTML = sec.body.trim()
+                    .replace(/^\s*[-*]\s+(.+)$/gm, '<li style="color:#555;margin:2px 0;">$1</li>')
+                    .replace(/(<li[^>]*>.*<\/li>\n?)+/gs, '<ul style="padding-left:18px;margin:6px 0;">$&</ul>')
+                    .replace(/\n/g, '<br>');
+
+                html += `<div class="prd-section-block" id="${sec.id}">
+                    <div class="section-title-bar" onclick="toggleSection('${sec.id}')">
+                        <span class="section-badge ${badgeClass}">${levelLabel}</span>
+                        <span style="font-weight:600;color:#262626;font-size:13px;flex:1;">${sec.title}</span>
+                        ${needProto ? `<span class="proto-mode-tag" style="background:${modeColors[mode]}1a;color:${modeColors[mode]};border-color:${modeColors[mode]}4d;">${modeLabels[mode]}原型</span>` : ''}
+                        <span style="color:#8c8c8c;font-size:12px;" class="toggle-icon">▼</span>
+                    </div>
+                    <div class="section-content-area" id="${sec.id}-content">
+                        ${bodyHTML ? `<div style="padding:10px 20px;color:#595959;font-size:12px;line-height:1.7;background:#fff;">${bodyHTML}</div>` : ''}
+                        ${needProto ? `
+                        <div class="section-proto-area">
+                            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <span style="font-size:12px;color:#8c8c8c;">🖼️ 功能原型 <span class="proto-mode-tag" style="background:${modeColors[mode]}1a;color:${modeColors[mode]};border-color:${modeColors[mode]}4d;">${modeLabels[mode]}</span></span>
+                                <button onclick="refreshSectionProto('${sec.id}','${sec.title.replace(/'/g,"\\'")}',this)" style="font-size:11px;padding:2px 10px;background:#fff;border:1px solid #d9d9d9;border-radius:3px;cursor:pointer;color:#595959;">↺ 刷新</button>
+                            </div>
+                            <div class="proto-embed-container" id="${sec.id}-proto">
+                                ${generateModulePrototype(sec, systemName)}
+                            </div>
+                        </div>` : ''}
+                    </div>
+                </div>`;
+            });
+
+            if (!html) {
+                html = '<div style="padding:40px;text-align:center;color:#8c8c8c;">请在左侧编辑器中输入 Markdown 格式的 PRD 内容</div>';
+            }
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * 折叠/展开章节
+         */
+        function toggleSection(id) {
+            const block = document.getElementById(id);
+            if (!block) return;
+            const content = document.getElementById(id + '-content');
+            const icon = block.querySelector('.toggle-icon');
+            if (!content) return;
+            const isCollapsed = content.style.display === 'none';
+            content.style.display = isCollapsed ? '' : 'none';
+            if (icon) icon.textContent = isCollapsed ? '▼' : '▶';
+        }
+
+        /**
+         * 刷新单个章节原型
+         */
+        function refreshSectionProto(id, title, btn) {
+            const protoContainer = document.getElementById(id + '-proto');
+            if (!protoContainer) return;
+            const markdown = document.getElementById('prd-editor').value;
+            const systemName = markdown.match(/^#\s*(.+?)(?:\s*PRD)?$/m)?.[1] || '管理系统';
+            const sections = parsePRDSections(markdown);
+            const sec = sections.find(s => s.id === id || s.title === title);
+            if (sec) {
+                if (btn) { btn.textContent = '⏳'; btn.disabled = true; }
+                setTimeout(() => {
+                    protoContainer.innerHTML = generateModulePrototype(sec, systemName);
+                    if (btn) { btn.textContent = '↺ 刷新'; btn.disabled = false; }
+                }, 200);
+            }
+        }
+
+        // 阶段三：Markdown 预览（新架构中使用 renderPRDSections，此函数兼容保留）
+        function updateMarkdownPreview() {
+            // 兼容旧调用链，实际渲染由 renderPRDSections 完成
+        }
+
+        function refreshPrototype() {
+            renderPRDSections();
+        }
+        
+        // 动态更新目录预览
+        function updateTOCPreview() {
+            const prdContent = document.getElementById('prd-editor').value;
+            const tocContainer = document.getElementById('dynamic-toc');
+            if (!tocContainer) return;
+            
+            // 解析 PRD 内容生成目录
+            const lines = prdContent.split('\n');
+            let tocHTML = '';
+            let pageNum = 1;
+            
+            lines.forEach(line => {
+                const h1Match = line.match(/^#\s+(.+)$/);
+                const h2Match = line.match(/^##\s+(.+)$/);
+                const h3Match = line.match(/^###\s+(.+)$/);
+                
+                if (h1Match) {
+                    tocHTML += `<div class="toc-item"><span class="toc-title">${h1Match[1]}</span><span class="toc-page">第 ${pageNum} 页</span></div>`;
+                    pageNum++;
+                } else if (h2Match) {
+                    tocHTML += `<div class="toc-item" style="padding-left: 24px;"><span class="toc-title">${h2Match[1]}</span><span class="toc-page">第 ${pageNum} 页</span></div>`;
+                } else if (h3Match) {
+                    tocHTML += `<div class="toc-item" style="padding-left: 48px;"><span class="toc-title">${h3Match[1]}</span><span class="toc-page">第 ${pageNum} 页</span></div>`;
+                }
+            });
+            
+            // 添加固定章节
+            tocHTML += `<div class="toc-item"><span class="toc-title">高保真原型</span><span class="toc-page">第 ${pageNum} 页</span></div>`;
+            tocHTML += `<div class="toc-item"><span class="toc-title">交互动作清单</span><span class="toc-page">第 ${pageNum + 1} 页</span></div>`;
+            
+            tocContainer.innerHTML = tocHTML;
+        }
+        
+        // 阶段四：导出
+        async function exportWord(event) {
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            const prdContent = document.getElementById('prd-editor').value;
+            const productName = prdContent.match(/^#\s*(.+?)\s*PRD/)?.[1] || '产品需求文档';
+
+            // 显示导出中提示
+            const exportBtn = document.getElementById('word-export-btn');
+            const originalContent = exportBtn ? exportBtn.innerHTML : '';
+            if (exportBtn) {
+                exportBtn.innerHTML = '<div class="export-icon">⏳</div><div class="export-title">导出中...</div><div class="export-desc">正在生成原型截图</div>';
+            }
+
+            try {
+                // 解析PRD章节用于生成动态目录
+                const sections = parsePRDSections(prdContent);
+                
+                // 生成动态目录HTML
+                let tocHtml = '';
+                let sectionNum = 0;
+                let h2Counter = 0;
+                let lastH2Index = 0;
+                
+                sections.forEach((sec, idx) => {
+                    if (sec.level === 2) {
+                        h2Counter++;
+                        lastH2Index = h2Counter;
+                        tocHtml += `<div class="toc-item"><span>${h2Counter}. ${sec.title}</span><span>第 ${3 + h2Counter} 页</span></div>`;
+                    } else if (sec.level === 3 && lastH2Index > 0) {
+                        tocHtml += `<div class="toc-item" style="padding-left: 24pt;"><span>${lastH2Index}.${sec.title}</span><span></span></div>`;
+                    }
+                });
+
+                // 添加固定章节到目录
+                const protoSectionNum = h2Counter + 1;
+                const interactionSectionNum = h2Counter + 2;
+                tocHtml += `<div class="toc-item"><span>${protoSectionNum}. 高保真原型</span><span>第 ${3 + protoSectionNum} 页</span></div>`;
+                tocHtml += `<div class="toc-item"><span>${interactionSectionNum}. 交互动作清单</span><span>第 ${3 + interactionSectionNum} 页</span></div>`;
+
+                // 新架构：遍历所有章节原型容器，分别截图
+                let prototypeImagesHtml = '';
+                const protoContainers = document.querySelectorAll('.proto-embed-container');
+
+                if (protoContainers.length > 0 && typeof html2canvas !== 'undefined') {
+                    // 先展开所有折叠的章节，确保截图能捕获内容
+                    const collapsedStates = [];
+                    protoContainers.forEach((container, idx) => {
+                        const sectionBlock = container.closest('.prd-section-block');
+                        if (sectionBlock) {
+                            const content = sectionBlock.querySelector('.section-body');
+                            if (content && content.style.display === 'none') {
+                                collapsedStates.push({ content, icon: sectionBlock.querySelector('.toggle-icon') });
+                                content.style.display = '';
+                                const icon = sectionBlock.querySelector('.toggle-icon');
+                                if (icon) icon.textContent = '▼';
+                            }
+                        }
+                    });
+
+                    // 等待DOM渲染完成
+                    await new Promise(resolve => setTimeout(resolve, 800));
+
+                    for (let i = 0; i < protoContainers.length; i++) {
+                        const container = protoContainers[i];
+                        const sectionBlock = container.closest('.prd-section-block');
+                        const sectionTitle = sectionBlock?.querySelector('.section-title-bar span:nth-child(2)')?.textContent || `模块${i + 1}`;
+
+                        try {
+                            // 克隆容器用于截图，避免CSS网格布局问题
+                            const clone = container.cloneNode(true);
+                            clone.style.position = 'fixed';
+                            clone.style.left = '-9999px';
+                            clone.style.top = '0';
+                            clone.style.width = container.scrollWidth + 'px';
+                            clone.style.height = 'auto';
+                            clone.style.display = 'block';
+                            clone.style.visibility = 'visible';
+                            clone.style.opacity = '1';
+                            clone.style.zIndex = '-1';
+                            document.body.appendChild(clone);
+
+                            const canvas = await html2canvas(clone, {
+                                scale: 2,
+                                useCORS: true,
+                                allowTaint: true,
+                                backgroundColor: '#ffffff',
+                                logging: false,
+                                width: clone.scrollWidth,
+                                height: clone.scrollHeight
+                            });
+
+                            document.body.removeChild(clone);
+
+                            const imgData = canvas.toDataURL('image/png');
+                            prototypeImagesHtml += `<h3>${sectionTitle}</h3><img src="${imgData}" class="prototype-img" style="max-width: 100%; border: 1px solid #ddd;" /><div class="prototype-caption" style="text-align: center; color: #666; font-size: 10pt; margin: 6pt 0 24pt;">图 ${i + 1}：${sectionTitle} 页面原型</div>`;
+                        } catch (e) {
+                            console.warn('截图失败:', sectionTitle, e);
+                            prototypeImagesHtml += `<h3>${sectionTitle}</h3><p style="color: #999; font-style: italic;">【原型截图生成失败，请手动截图】</p>`;
+                        }
+                    }
+
+                    // 恢复折叠状态
+                    collapsedStates.forEach(({ content, icon }) => {
+                        content.style.display = 'none';
+                        if (icon) icon.textContent = '▶';
+                    });
+                } else if (protoContainers.length === 0) {
+                    prototypeImagesHtml = '<p>暂无原型内容</p>';
+                } else {
+                    prototypeImagesHtml = '<p>html2canvas 未加载，无法生成截图</p>';
+                }
+
+                // 构建完整的 Word HTML 文档
+                const wordHtml = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+    <meta charset="utf-8">
+    <title>${productName} PRD</title>
+    <style>
+        body { font-family: 'Microsoft YaHei', 'SimSun', sans-serif; font-size: 12pt; line-height: 1.8; }
+        h1 { font-size: 22pt; color: #333; border-bottom: 2px solid #1890ff; padding-bottom: 10px; }
+        h2 { font-size: 16pt; color: #333; margin-top: 24pt; }
+        h3 { font-size: 14pt; color: #555; margin-top: 18pt; }
+        p { margin: 12pt 0; }
+        ul { margin: 12pt 0; padding-left: 24pt; }
+        li { margin: 6pt 0; }
+        table { border-collapse: collapse; width: 100%; margin: 12pt 0; }
+        th, td { border: 1px solid #ccc; padding: 8pt; text-align: left; }
+        th { background-color: #f5f5f5; font-weight: bold; }
+        .section { page-break-before: auto; }
+        .cover { text-align: center; padding: 100pt 0; }
+        .cover h1 { border: none; font-size: 28pt; }
+        .cover p { color: #666; }
+        .toc { margin: 24pt 0; }
+        .toc-item { display: flex; justify-content: space-between; border-bottom: 1px dotted #ccc; padding: 8pt 0; }
+        .prototype-img { max-width: 100%; border: 1px solid #ddd; margin: 12pt 0; }
+        .prototype-caption { text-align: center; color: #666; font-size: 10pt; margin-top: 6pt; margin-bottom: 24pt; }
+    </style>
+</head>
+<body>
+    <div class="cover">
+        <h1>${productName}</h1>
+        <p>产品需求文档 (PRD)</p>
+        <p>生成日期：${new Date().toLocaleDateString('zh-CN')}</p>
+    </div>
+    <div class="section">
+        <h2>目录</h2>
+        <div class="toc">
+            ${tocHtml}
+        </div>
+    </div>
+    <div class="section">
+        ${convertMarkdownToHtml(prdContent)}
+    </div>
+    <div class="section">
+        <h2>${protoSectionNum}. 高保真原型</h2>
+        ${prototypeImagesHtml || '<p>暂无原型截图</p>'}
+    </div>
+    <div class="section">
+        <h2>${interactionSectionNum}. 交互动作清单</h2>
+        ${getInteractionListHtml()}
+    </div>
+</body>
+</html>`;
+                
+                // 创建 Blob 并下载
+                const blob = new Blob([wordHtml], { type: 'application/msword' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${productName}-PRD.doc`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+            } catch (error) {
+                console.error('导出失败:', error);
+                alert('导出失败: ' + error.message);
+            } finally {
+                // 恢复按钮状态
+                if (exportBtn && originalContent) {
+                    exportBtn.innerHTML = originalContent;
+                }
+            }
+        }
+        
+        // 全局暴露所有需要被 onclick 调用的函数
+        window.parseRequirement = parseRequirement;
+        window.generateComparison = generateComparison;
+        window.refreshPrototype = refreshPrototype;
+        window.resetAll = resetAll;
+        window.nextStage = nextStage;
+        window.exportWord = exportWord;
+        window.exportMarkdown = exportMarkdown;
+        window.toggleSection = toggleSection;
+        window.refreshSectionProto = refreshSectionProto;
+
+        // Markdown 转 HTML
+        function convertMarkdownToHtml(markdown) {
+            return markdown
+                .replace(/^#\s+(.*$)/gm, '<h1>$1</h1>')
+                .replace(/^##\s+(.*$)/gm, '<h2>$1</h2>')
+                .replace(/^###\s+(.*$)/gm, '<h3>$1</h3>')
+                .replace(/^-\s+(.*$)/gm, '<li>$1</li>')
+                .replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>')
+                .replace(/<\/ul>\s*<ul>/g, '')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/^(?!<[hl]|<ul|<li)(.+)$/gm, '<p>$1</p>');
+        }
+        
+        // 获取交互清单 HTML
+        function getInteractionListHtml() {
+            const interactions = document.querySelectorAll('#interaction-list .interaction-item');
+            if (interactions.length === 0) {
+                return '<p>暂无交互动作清单</p>';
+            }
+            
+            let html = '<table><thead><tr><th>交互目标</th><th>交互说明</th></tr></thead><tbody>';
+            interactions.forEach(item => {
+                const target = item.querySelector('.interaction-target')?.textContent || '';
+                const desc = item.querySelector('.interaction-desc')?.textContent || '';
+                html += `<tr><td><strong>${target}</strong></td><td>${desc}</td></tr>`;
+            });
+            html += '</tbody></table>';
+            return html;
+        }
+        
+        function exportMarkdown() {
+            const content = document.getElementById('prd-editor').value;
+            const productName = content.match(/^#\s*(.+?)\s*PRD/)?.[1] || '产品需求文档';
+            const blob = new Blob([content], { type: 'text/markdown' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${productName}.md`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
